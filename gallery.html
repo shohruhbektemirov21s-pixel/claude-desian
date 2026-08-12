@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="uz" class="lang-uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="120 ta UI uslub nomi — o'n ikki guruhga bo'lingan lug'at, har biri uchun rasm va tayyor prompt qoralamasi."
+    />
+    <meta name="theme-color" content="#0B0818" />
+    <title>120 uslub — Uslub Arxivi</title>
+    <!-- Theme is resolved before first paint so the page never flashes the wrong ground. -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('ua-theme');
+          if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+          var l = localStorage.getItem('ua-lang');
+          if (l === 'en' || l === 'uz') {
+            document.documentElement.className = 'lang-' + l;
+            document.documentElement.lang = l;
+          }
+        } catch (e) {
+          /* private mode — defaults are fine */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      <span lang="uz">Asosiy qismga o'tish</span><span lang="en">Skip to content</span>
+    </a>
+    <div id="app"></div>
+    <script type="module" src="/src/gallery.ts"></script>
+  </body>
+</html>

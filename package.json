@@ -1,0 +1,19 @@
+{
+  "name": "uslub-arxivi",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "UI/UX uslublar arxivi — jonli namunalar, 120 uslub lug'ati, prompt skillari va Claude qo'llanmasi",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "images": "node scripts/fetch-images.mjs",
+    "images:gallery": "node scripts/fetch-gallery.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vite": "^6.0.11"
+  }
+}

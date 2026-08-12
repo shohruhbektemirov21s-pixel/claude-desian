@@ -1,0 +1,121 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   Uslub Arxivi — the 120-name wall.
+
+   Same glass as the rest of the site, at a smaller grain. The tiles are index
+   entries rather than specimens: a photograph, a number, a name, and the button
+   that puts a usable prompt on the clipboard.
+   ────────────────────────────────────────────────────────────────────────── */
+
+.gal-hint {
+  margin-top: 1rem;
+  font-size: var(--t-md);
+  color: var(--text-muted);
+}
+
+.gal-hint b {
+  color: var(--text-soft);
+  font-weight: 640;
+}
+
+.gal-group + .gal-group {
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+}
+
+/* A heading whose tiles have all been filtered away takes itself off the page
+   rather than leaving a caption over an empty row. */
+.gal-group:not(:has(.tile:not(.is-off))) {
+  display: none;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr));
+  gap: clamp(0.7rem, 1.4vw, 1.1rem);
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-top-color: var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  backdrop-filter: blur(var(--blur)) saturate(165%);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(165%);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+  transition: transform 200ms var(--ease), box-shadow 200ms var(--ease), border-color 200ms var(--ease);
+}
+
+.tile:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-2);
+}
+
+.tile__shot {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+}
+
+.tile__shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Graded down so 120 unrelated photographs read as one surface instead of a
+     stock-image collage; hover returns the original frame. */
+  filter: grayscale(0.85) contrast(108%);
+  transform: scale(1.02);
+  transition: filter 300ms var(--ease), transform 400ms var(--ease);
+}
+
+.tile:hover .tile__shot img {
+  filter: grayscale(0) contrast(105%) saturate(115%);
+  transform: scale(1.06);
+}
+
+.tile__n {
+  position: absolute;
+  top: 0.45rem;
+  inset-inline-start: 0.45rem;
+  min-width: 1.55rem;
+  padding: 0.1rem 0.35rem;
+  border-radius: 999px;
+  background: rgb(10 8 20 / 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.tile__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.7rem 0.75rem 0.8rem;
+}
+
+.tile__name {
+  font-size: var(--t-sm);
+  font-weight: 640;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+}
+
+.tile__body .copy {
+  margin-top: auto;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.6875rem;
+}
+
+@media (max-width: 520px) {
+  .tiles {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+  }
+}

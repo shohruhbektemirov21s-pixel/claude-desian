@@ -1,0 +1,845 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   Uslub Arxivi — the shell, built in glassmorphism.
+
+   Three rules run through everything below, taken from the style's own entry in
+   the catalogue:
+
+     · every pane is a fill plus a blur, never an opaque colour;
+     · the border is weighted toward the top edge, where light would catch;
+     · glass never stacks on glass — code blocks and specimen stages are tints
+       and opaque surfaces respectively, sitting *on* a pane, not beside it.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/* ───────────────────────────────────────────────────────────────── header */
+
+.site-head {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  border-bottom: 1px solid var(--border);
+  background: var(--overlay);
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+}
+
+.site-head__in {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  height: 3.9rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand__mark {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  width: 22px;
+  height: 22px;
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--border-strong);
+  overflow: hidden;
+}
+
+.brand__mark i {
+  background: var(--text);
+  border-radius: 1px;
+}
+
+.brand__mark i:nth-child(2) {
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+.brand__mark i:nth-child(3) {
+  background: var(--accent);
+  border-radius: 0 0 0 6px;
+}
+
+.site-nav {
+  display: flex;
+  gap: 0.25rem;
+  margin-inline-start: auto;
+}
+
+.site-nav a {
+  padding: 0.42rem 0.8rem;
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: var(--t-sm);
+  font-weight: 550;
+  text-decoration: none;
+  transition: color 140ms var(--ease), background 140ms var(--ease);
+}
+
+.site-nav a:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.head-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-inline-start: 0.25rem;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-top-color: var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface-2);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.toggle button {
+  padding: 0.28rem 0.6rem;
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: var(--t-xs);
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  transition: color 140ms var(--ease), background 140ms var(--ease);
+}
+
+.toggle button[aria-pressed='true'] {
+  background: var(--text);
+  color: var(--ground);
+}
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 2.05rem;
+  height: 2.05rem;
+  border: 1px solid var(--border);
+  border-top-color: var(--border-strong);
+  border-radius: 50%;
+  background: var(--surface-2);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--text-soft);
+  transition: color 140ms var(--ease), border-color 140ms var(--ease);
+}
+
+.icon-btn:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.icon-btn svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  fill: none;
+}
+
+/* The theme button shows the destination, not the current state: on a dark
+   page you see a sun, because pressing it is how you get to the light one. */
+.icon-btn__sun {
+  display: none;
+}
+
+.icon-btn__moon {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .icon-btn__sun {
+    display: block;
+  }
+
+  :root:not([data-theme='light']) .icon-btn__moon {
+    display: none;
+  }
+}
+
+:root[data-theme='dark'] .icon-btn__sun {
+  display: block;
+}
+
+:root[data-theme='dark'] .icon-btn__moon {
+  display: none;
+}
+
+:root[data-theme='light'] .icon-btn__sun {
+  display: none;
+}
+
+:root[data-theme='light'] .icon-btn__moon {
+  display: block;
+}
+
+@media (max-width: 720px) {
+  .site-nav {
+    display: none;
+  }
+
+  .head-tools {
+    margin-inline-start: auto;
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────── sections */
+
+.section {
+  padding-block: clamp(3.5rem, 8vw, 6.5rem);
+  border-top: 1px solid var(--hairline);
+}
+
+.section__head {
+  display: grid;
+  gap: 0.85rem;
+  max-width: 68ch;
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+}
+
+.section__title {
+  font-size: var(--t-2xl);
+}
+
+/* ─────────────────────────────────────────────────────────────────── hero */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(3.5rem, 10vw, 7.5rem) clamp(2.5rem, 6vw, 4.5rem);
+  overflow: hidden;
+}
+
+/* Texture over the mesh rather than a picture on top of it — soft-light keeps
+   the gradient's hues, which is the only thing making the glass legible. */
+.hero__bg {
+  position: absolute;
+  inset: -20% -10% auto;
+  z-index: -1;
+  width: 120%;
+  height: 130%;
+  object-fit: cover;
+  opacity: 0.5;
+  filter: grayscale(1) contrast(115%);
+  mix-blend-mode: soft-light;
+  mask-image: radial-gradient(ellipse 80% 70% at 68% 0%, #000 0%, transparent 72%);
+}
+
+.hero__title {
+  max-width: 17ch;
+  margin-block: 1.1rem 1.3rem;
+  font-size: var(--t-3xl);
+  font-weight: 680;
+  letter-spacing: -0.035em;
+}
+
+.hero__title em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+.hero__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(1.5rem, 5vw, 3.5rem);
+  margin-top: clamp(2.2rem, 5vw, 3.4rem);
+  padding-top: 1.6rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.stat__n {
+  font-family: var(--font-display);
+  font-size: var(--t-xl);
+  font-weight: 660;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat__l {
+  color: var(--text-muted);
+  font-size: var(--t-sm);
+}
+
+/* ────────────────────────────────────────────────────────────── catalogue */
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 1.75rem;
+}
+
+.chip {
+  padding: 0.42rem 0.95rem;
+  border: 1px solid var(--border);
+  border-top-color: var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface-2);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--text-muted);
+  font-size: var(--t-sm);
+  font-weight: 550;
+  transition: color 140ms var(--ease), border-color 140ms var(--ease), background 140ms var(--ease);
+}
+
+.chip:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--ground);
+}
+
+.filters__count {
+  margin-inline-start: auto;
+  color: var(--text-muted);
+  font-size: var(--t-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-top-color: var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  backdrop-filter: blur(var(--blur)) saturate(165%);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(165%);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+  transition: box-shadow 220ms var(--ease), border-color 220ms var(--ease), transform 220ms var(--ease);
+}
+
+.card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-2);
+  transform: translateY(-3px);
+}
+
+/* The stage is the point of the page: a photo behind, live UI in front. It is
+   opaque on purpose — eighteen specimens seen through frosted glass would be a
+   demonstration of nothing. */
+.card__stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  padding: 1.1rem;
+  border-bottom: 1px solid var(--hairline);
+  overflow: hidden;
+}
+
+.card__photo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 1.05rem 1.15rem 1.2rem;
+}
+
+.card__head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.card__name {
+  font-size: var(--t-lg);
+  font-weight: 640;
+}
+
+.card__era {
+  margin-inline-start: auto;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  white-space: nowrap;
+}
+
+.card__summary {
+  color: var(--text-soft);
+  font-size: var(--t-sm);
+  line-height: 1.6;
+}
+
+.card__traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.card__traits li {
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: var(--t-xs);
+  font-weight: 550;
+}
+
+.card__prompt {
+  margin-top: auto;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.card__prompt > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  list-style: none;
+  color: var(--text-muted);
+  font-size: var(--t-xs);
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.card__prompt > summary::-webkit-details-marker {
+  display: none;
+}
+
+.card__prompt > summary::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-right: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  transform: rotate(45deg) translateY(-1px);
+  transition: transform 180ms var(--ease);
+}
+
+.card__prompt[open] > summary::after {
+  transform: rotate(-135deg) translateY(-1px);
+}
+
+.card__prompt > summary:hover {
+  color: var(--text);
+}
+
+.card__promptbody {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+}
+
+.card__promptbody .code {
+  max-height: 15rem;
+  overflow-y: auto;
+}
+
+/* ───────────────────────────────────────────────────────────────── skills */
+
+.phase + .phase {
+  margin-top: clamp(2.5rem, 5vw, 3.75rem);
+}
+
+.phase__head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding-bottom: 0.7rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.phase__n {
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  color: var(--accent);
+}
+
+.phase__title {
+  font-size: var(--t-xl);
+}
+
+.phase__note {
+  margin-inline-start: auto;
+  color: var(--text-muted);
+  font-size: var(--t-sm);
+  text-align: end;
+}
+
+.skills {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+  gap: clamp(1rem, 2vw, 1.4rem);
+}
+
+.skill {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 1.2rem 1.3rem 1.3rem;
+  border: 1px solid var(--border);
+  border-top-color: var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  backdrop-filter: blur(var(--blur)) saturate(165%);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(165%);
+  box-shadow: var(--shadow-1);
+  transition: border-color 200ms var(--ease), box-shadow 200ms var(--ease);
+}
+
+.skill:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-2);
+}
+
+.skill__name {
+  font-size: var(--t-lg);
+}
+
+.skill__what {
+  color: var(--text-soft);
+  font-size: var(--t-sm);
+}
+
+.skill__how {
+  padding-inline-start: 0.85rem;
+  border-inline-start: 2px solid var(--accent);
+  color: var(--text-muted);
+  font-size: var(--t-sm);
+}
+
+.skill__tpl {
+  margin-top: auto;
+  padding-top: 0.35rem;
+}
+
+.skill__tplhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.skill__tpllabel {
+  color: var(--text-muted);
+  font-size: var(--t-xs);
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ────────────────────────────────────────────────────────────────── guide */
+
+/* The 1px gaps let the ground show between panes instead of drawing a rule —
+   separation by light, which is how this style handles division. */
+.flow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1px;
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+  border: 1px solid var(--border);
+  border-top-color: var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--hairline);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+}
+
+.flow__step {
+  display: grid;
+  gap: 0.4rem;
+  align-content: start;
+  padding: 1.2rem 1.25rem 1.4rem;
+  background: var(--surface);
+  backdrop-filter: blur(var(--blur)) saturate(165%);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(165%);
+}
+
+.flow__n {
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.flow__t {
+  font-size: var(--t-md);
+  font-weight: 640;
+}
+
+.flow__d {
+  color: var(--text-muted);
+  font-size: var(--t-sm);
+}
+
+.notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+  gap: clamp(1rem, 2vw, 1.4rem);
+}
+
+.note {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+  padding: 1.25rem 1.35rem 1.4rem;
+  border: 1px solid var(--border);
+  border-top-color: var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  backdrop-filter: blur(var(--blur)) saturate(165%);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(165%);
+  box-shadow: var(--shadow-1);
+}
+
+.note--warn {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: var(--accent-soft);
+}
+
+.note__t {
+  font-size: var(--t-lg);
+}
+
+.note__b {
+  color: var(--text-soft);
+  font-size: var(--t-sm);
+}
+
+.note__list {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.15rem;
+}
+
+.note__list li {
+  position: relative;
+  padding-inline-start: 1.05rem;
+  color: var(--text-muted);
+  font-size: var(--t-sm);
+}
+
+.note__list li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.62em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* ──────────────────────────────────────────────────────────────── sources */
+
+.res-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr));
+  gap: clamp(1rem, 2vw, 1.4rem);
+}
+
+.res {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+  padding: 1.2rem 1.3rem 1.3rem;
+  border: 1px solid var(--border);
+  border-top-color: var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  backdrop-filter: blur(var(--blur)) saturate(165%);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(165%);
+  box-shadow: var(--shadow-1);
+}
+
+.res__head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.res__t {
+  font-size: var(--t-lg);
+}
+
+/* The domain is the citation — it says who is speaking without a byline. */
+.res__host {
+  margin-inline-start: auto;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  white-space: nowrap;
+}
+
+.res__s {
+  color: var(--text-soft);
+  font-size: var(--t-sm);
+}
+
+.res__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.25rem;
+}
+
+.res__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-soft);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 140ms var(--ease), color 140ms var(--ease);
+}
+
+.res__link:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.res__link--main {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.res__link--main:hover {
+  color: var(--accent-ink);
+}
+
+.res__out {
+  font-size: 0.95em;
+  opacity: 0.75;
+}
+
+/* ───────────────────────────────────────────────────────────────── footer */
+
+.site-foot {
+  padding-block: 2.5rem 3.5rem;
+  border-top: 1px solid var(--hairline);
+  color: var(--text-muted);
+  font-size: var(--t-sm);
+}
+
+.site-foot__in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 1rem 2rem;
+}
+
+.site-foot p {
+  max-width: 54ch;
+}
+
+.site-foot__top,
+.site-foot__link {
+  color: var(--text-soft);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.site-foot__top {
+  margin-inline-start: auto;
+}
+
+.site-foot__top:hover,
+.site-foot__link:hover {
+  color: var(--accent);
+}
+
+/* The cross-page link is the one nav item that leaves the page, so it carries
+   the accent instead of sitting quietly with the anchors. */
+.site-nav__go {
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  background: var(--accent-soft);
+  color: var(--text) !important;
+}
+
+/* ──────────────────────────────────────────────────────────────── entrance
+   One transition, fired once as a section scrolls in. Anything busier would
+   read badly against eighteen specimens that already animate on their own. */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+  transition: opacity 520ms var(--ease), transform 520ms var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.toast {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 1.5rem;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.toast span {
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--ground);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  box-shadow: var(--shadow-2);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 200ms var(--ease), transform 200ms var(--ease);
+}
+
+.toast[data-show='1'] span {
+  opacity: 1;
+  transform: none;
+}
